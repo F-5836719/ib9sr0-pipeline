@@ -50,6 +50,9 @@ WITH x AS (
   FROM bronze_loans)
 SELECT x.*,
   CASE WHEN fine_raw_gbp BETWEEN 0 AND {{max_fine}} THEN fine_raw_gbp END fine_gbp,
+    CAST(CASE WHEN fine_raw_gbp < 0 THEN -fine_raw_gbp
+            WHEN fine_raw_gbp > {{max_fine}} THEN fine_raw_gbp / 100
+            ELSE fine_raw_gbp END AS DECIMAL(10,2)) fine_corrected_gbp,
   coalesce(fine_raw_gbp < 0 OR fine_raw_gbp > {{max_fine}}, false) is_suspect_fine,
   coalesce(return_date < loan_date, false) is_return_before_loan,
   m.member_id IS NULL is_unknown_member,

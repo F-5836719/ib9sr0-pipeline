@@ -42,3 +42,12 @@ def test_categories_all_mapped(con):
 
 def test_branches_exist(con):
     assert one(con, "SELECT count(*) FROM silver_loans WHERE branch_id NOT IN (SELECT branch_id FROM silver_branches)") == 0
+
+
+def test_corrected_fines_match_tariff(con):
+    assert one(con, """
+        SELECT count(*) FROM silver_loans JOIN silver_items USING (item_id)
+        WHERE is_suspect_fine AND fine_corrected_gbp <> least(
+            date_diff('day', due_date, return_date)
+            * CASE item_format WHEN 'DVD' THEN 1.0 ELSE 0.2 END, 10)
+    """) == 0
