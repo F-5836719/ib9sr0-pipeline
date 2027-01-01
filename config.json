@@ -1,5 +1,6 @@
 {
   "raw_dir": "data/raw",
   "db_path": "data/pipeline.duckdb",
-  "max_fine_gbp": 10
+  "max_fine_gbp": 10,
+  "export_dir": "data/gold"
 }
